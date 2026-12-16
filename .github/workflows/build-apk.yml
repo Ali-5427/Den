@@ -41,11 +41,9 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Optimize APK size (arm64-v8a + R8 minify)
+      - name: Optimize APK size (arm64-v8a)
         run: |
           echo "reactNativeArchitectures=arm64-v8a" >> android/gradle.properties
-          echo "android.enableMinifyInReleaseBuilds=true" >> android/gradle.properties
-          echo "android.enableShrinkResourcesInReleaseBuilds=true" >> android/gradle.properties
 
       - name: Build Release APK
         env:

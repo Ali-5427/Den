@@ -51,7 +51,16 @@ async function createThumbnail(uri: string): Promise<string> {
 export async function processScreenshotOcr(row: ScreenshotRow): Promise<void> {
   await updateScreenshotOcr(row.id, row.extracted_text, row.category, "processing");
   try {
-    const text = await extractTextFromImage(row.asset_uri);
+    let text = "";
+    try {
+      text = await extractTextFromImage(row.asset_uri);
+    } catch {
+      if (row.thumbnail_uri && row.thumbnail_uri !== row.asset_uri) {
+        text = await extractTextFromImage(row.thumbnail_uri);
+      } else {
+        throw new Error("OCR failed");
+      }
+    }
     const category = categorizeText(text);
     await updateScreenshotOcr(row.id, text, category, "completed");
   } catch {
