@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: "npm"
 
       - name: Setup Java 17
@@ -34,7 +34,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          node -e 'const fs=require("fs"),p="node_modules/expo-modules-autolinking/build/commands/mirrorKotlinInlineModulesCommand.js";if(fs.existsSync(p)){let s=fs.readFileSync(p,"utf8");s=s.replace("JSON.parse(watchedDirectoriesSerialized)","(()=>{try{return JSON.parse(watchedDirectoriesSerialized)}catch{return[]}})()");fs.writeFileSync(p,s);}'
 
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
@@ -46,6 +48,8 @@ jobs:
           echo "android.enableShrinkResourcesInReleaseBuilds=true" >> android/gradle.properties
 
       - name: Build Release APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cd android
           chmod +x gradlew
